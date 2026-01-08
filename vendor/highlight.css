@@ -1,0 +1,101 @@
+.hljs {
+  color: var(--code-text);
+  background: transparent;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: #6b7280;
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst {
+  color: #1d4ed8;
+}
+
+.hljs-string,
+.hljs-title,
+.hljs-name,
+.hljs-type,
+.hljs-attribute,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+  color: #0f766e;
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-template-tag,
+.hljs-template-variable {
+  color: #b45309;
+}
+
+.hljs-section,
+.hljs-selector-id,
+.hljs-selector-class {
+  color: #7c3aed;
+}
+
+.hljs-meta {
+  color: #374151;
+}
+
+.hljs-deletion {
+  color: #b91c1c;
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 600;
+}
+
+@media (prefers-color-scheme: dark) {
+  .hljs-comment,
+  .hljs-quote {
+    color: #9ca3af;
+  }
+
+  .hljs-keyword,
+  .hljs-selector-tag,
+  .hljs-subst {
+    color: #8ab4f8;
+  }
+
+  .hljs-string,
+  .hljs-title,
+  .hljs-name,
+  .hljs-type,
+  .hljs-attribute,
+  .hljs-symbol,
+  .hljs-bullet,
+  .hljs-addition {
+    color: #5eead4;
+  }
+
+  .hljs-number,
+  .hljs-literal,
+  .hljs-template-tag,
+  .hljs-template-variable {
+    color: #fbbf24;
+  }
+
+  .hljs-section,
+  .hljs-selector-id,
+  .hljs-selector-class {
+    color: #c4b5fd;
+  }
+
+  .hljs-meta {
+    color: #9ca3af;
+  }
+
+  .hljs-deletion {
+    color: #fca5a5;
+  }
+}

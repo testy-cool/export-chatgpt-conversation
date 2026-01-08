@@ -1,6 +1,6 @@
 const statusEl = document.getElementById("status");
 const exportMdBtn = document.getElementById("export-md");
-const exportPdfBtn = document.getElementById("export-pdf");
+const exportHtmlBtn = document.getElementById("export-html");
 
 function setStatus(message, ok) {
   statusEl.textContent = message;
@@ -9,7 +9,7 @@ function setStatus(message, ok) {
 
 function setBusy(isBusy) {
   exportMdBtn.disabled = isBusy;
-  exportPdfBtn.disabled = isBusy;
+  exportHtmlBtn.disabled = isBusy;
 }
 
 function getActiveTab() {
@@ -61,6 +61,57 @@ function safeFilename(title) {
   return cleaned ? cleaned.slice(0, 120) : "chatgpt-conversation";
 }
 
+function fetchResourceText(path) {
+  return fetch(chrome.runtime.getURL(path)).then((response) => {
+    if (!response.ok) {
+      throw new Error("Failed to load resource: " + path);
+    }
+    return response.text();
+  });
+}
+
+function escapeHtml(value) {
+  return String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\"/g, "&quot;");
+}
+
+function buildHtmlDocument(data, cssText, highlightText) {
+  const title = escapeHtml(data.title || "ChatGPT Conversation");
+  return (
+    "<!doctype html>" +
+    "<html>" +
+    "<head>" +
+    "<meta charset=\"utf-8\">" +
+    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
+    "<title>" +
+    title +
+    "</title>" +
+    "<style>" +
+    cssText +
+    "</style>" +
+    "</head>" +
+    "<body>" +
+    "<header class=\"top\">" +
+    "<div><h1 id=\"title\">" +
+    title +
+    "</h1><p class=\"subtitle\">Exported conversation.</p></div>" +
+    "</header>" +
+    "<main id=\"content\">" +
+    (data.html || "") +
+    "</main>" +
+    "<script>" +
+    highlightText +
+    ";(function(){if(window.hljs){document.querySelectorAll(\"pre code\").forEach(function(block){" +
+    "var lang=(block.getAttribute(\"data-language\")||\"\").toLowerCase().replace(/[^a-z0-9+-]/g,\"\");" +
+    "if(lang){block.classList.add(\"language-\"+lang);}window.hljs.highlightElement(block);});}})();</script>" +
+    "</body>" +
+    "</html>"
+  );
+}
+
 function downloadMarkdown(data) {
   const filename = safeFilename(data.title) + ".md";
   const blob = new Blob([data.markdown], { type: "text/markdown" });
@@ -70,23 +121,18 @@ function downloadMarkdown(data) {
   });
 }
 
-function openPdfView(data) {
-  return new Promise((resolve, reject) => {
-    chrome.storage.local.set(
-      {
-        lastExport: {
-          title: data.title,
-          html: data.html
-        }
-      },
-      () => {
-        if (chrome.runtime.lastError) {
-          reject(new Error(chrome.runtime.lastError.message || "Storage failed."));
-          return;
-        }
-        chrome.tabs.create({ url: chrome.runtime.getURL("export.html") }, () => resolve());
-      }
-    );
+async function downloadHtml(data) {
+  const [exportCss, highlightCss, highlightJs] = await Promise.all([
+    fetchResourceText("export.css"),
+    fetchResourceText("vendor/highlight.css"),
+    fetchResourceText("vendor/highlight.min.js")
+  ]);
+  const html = buildHtmlDocument(data, exportCss + "\n" + highlightCss, highlightJs);
+  const filename = safeFilename(data.title) + ".html";
+  const blob = new Blob([html], { type: "text/html" });
+  const url = URL.createObjectURL(blob);
+  chrome.downloads.download({ url, filename, saveAs: true }, () => {
+    URL.revokeObjectURL(url);
   });
 }
 
@@ -104,13 +150,13 @@ exportMdBtn.addEventListener("click", async () => {
   }
 });
 
-exportPdfBtn.addEventListener("click", async () => {
+exportHtmlBtn.addEventListener("click", async () => {
   setBusy(true);
-  setStatus("Preparing PDF view...");
+  setStatus("Preparing HTML export...");
   try {
     const data = await fetchConversation();
-    await openPdfView(data);
-    setStatus("PDF view opened in a new tab.", true);
+    await downloadHtml(data);
+    setStatus("HTML ready. Messages: " + data.messageCount, true);
   } catch (err) {
     setStatus(err.message || "Export failed.");
   } finally {

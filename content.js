@@ -18,6 +18,7 @@
     "src",
     "alt",
     "title",
+    "data-language",
     "colspan",
     "rowspan"
   ]);
@@ -69,6 +70,7 @@
 
     const clone = node.cloneNode(true);
     clone.querySelectorAll(REMOVE_SELECTORS).forEach((el) => el.remove());
+    markCodeLanguages(clone);
 
     if (!keepAttributes) {
       const walker = document.createTreeWalker(clone, NodeFilter.SHOW_ELEMENT, null);
@@ -119,6 +121,20 @@
     const className = codeEl?.className || "";
     const match = className.match(/language-([a-z0-9+-]+)/i);
     return match ? match[1] : "";
+  }
+
+  function markCodeLanguages(root) {
+    if (!root || !root.querySelectorAll) {
+      return;
+    }
+    const codeBlocks = root.querySelectorAll("pre code, code");
+    codeBlocks.forEach((code) => {
+      const pre = code.closest("pre");
+      const language = getCodeLanguage(code, pre);
+      if (language) {
+        code.setAttribute("data-language", language);
+      }
+    });
   }
 
   function renderPre(pre) {
