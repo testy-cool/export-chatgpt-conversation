@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "ChatGPT Conversation Exporter",
+  "version": "0.1.0",
+  "description": "Export a single ChatGPT conversation to clean Markdown or PDF.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Export ChatGPT conversation"
+  },
+  "permissions": ["activeTab", "downloads", "storage"],
+  "host_permissions": [
+    "https://chat.openai.com/*",
+    "https://chatgpt.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://chat.openai.com/*", "https://chatgpt.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["export.html", "export.js", "export.css"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
