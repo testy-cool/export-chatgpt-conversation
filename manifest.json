@@ -2,8 +2,9 @@
   "manifest_version": 3,
   "name": "ChatGPT Conversation Exporter",
   "short_name": "ChatGPT Export",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Export a single ChatGPT conversation to clean Markdown or HTML.",
+  "homepage_url": "https://testy.cool/tools/chatgpt-conversation-exporter",
   "action": {
     "default_popup": "popup.html",
     "default_title": "Export ChatGPT conversation",
